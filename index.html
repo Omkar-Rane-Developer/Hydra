@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Hydra"/>
+<meta name="theme-color" content="#eef4f0"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Hydra</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#eef4f0;--bg2:#deeae3;--card:#fff;
+  --ink:#111a14;--ink2:#4a5e51;--ink3:#97b09e;
+  --teal:#0a6640;--tl:#d1f0df;--tm:#4db87a;
+  --w1:#7dd3fc;--w2:#2da6e0;--w3:#0369a1;
+  --r:20px;--sh:0 2px 20px #0a664012;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block;animation:rise .38s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ONBOARD */
+.onboard{max-width:420px;margin:0 auto;padding:52px 24px 40px;display:flex;flex-direction:column;gap:24px}
+.logo{font-family:'Fraunces',serif;font-size:30px;font-weight:900;color:var(--teal);letter-spacing:-1px}
+.logo em{font-style:italic;font-weight:300}
+.ob-step{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.12em;text-transform:uppercase}
+.ob-q{font-family:'Fraunces',serif;font-size:26px;font-weight:700;line-height:1.25;color:var(--ink)}
+.ob-sub{font-size:14px;color:var(--ink2);line-height:1.65}
+.pill-group{display:flex;flex-direction:column;gap:10px}
+.pill{background:var(--card);border:2px solid var(--bg2);border-radius:16px;padding:15px 16px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px;box-shadow:var(--sh)}
+.pill:active{transform:scale(.97)}
+.pill.sel{border-color:var(--teal);background:var(--tl)}
+.pill-icon{width:42px;height:42px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1.5px solid var(--bg2)}
+.pill.sel .pill-icon{background:#fff;border-color:var(--tm)}
+.pill-title{font-size:15px;font-weight:700;color:var(--ink)}
+.pill-desc{font-size:12px;color:var(--ink2);margin-top:2px}
+.wrow{display:flex;align-items:center;gap:12px;justify-content:center;padding:16px 0}
+.winp{font-family:'Fraunces',serif;font-size:52px;font-weight:900;color:var(--ink);background:none;border:none;outline:none;width:130px;text-align:center;border-bottom:3px solid var(--teal)}
+.wunit{font-size:20px;font-weight:600;color:var(--ink2)}
+
+/* RESULT */
+.rcard{background:var(--teal);border-radius:22px;overflow:hidden}
+.rtop{padding:24px 24px 18px;text-align:center}
+.rnum{font-family:'Fraunces',serif;font-size:52px;font-weight:900;color:#fff;line-height:1}
+.runit{font-size:15px;font-weight:600;color:#a7f3d0;margin-top:4px}
+.rsub{font-size:12px;color:#6ee7b7;margin-top:6px;line-height:1.5}
+.rdiv{height:1px;background:#ffffff22;margin:0 24px}
+.redit{padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.redit-lbl{font-size:12px;font-weight:700;color:#a7f3d0;letter-spacing:.06em;text-transform:uppercase}
+.redit-hint{font-size:12px;color:#6ee7b7;margin-top:2px}
+.adj{display:flex;align-items:center;gap:8px}
+.adjbtn{width:36px;height:36px;border-radius:10px;background:#ffffff22;border:none;font-size:20px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.adjbtn:active{background:#ffffff40}
+.goal-inp{font-family:'Fraunces',serif;font-size:22px;font-weight:900;color:#fff;background:#ffffff18;border:1.5px solid #ffffff44;border-radius:10px;outline:none;text-align:center;width:90px;padding:6px 4px}
+
+.facts{display:flex;flex-direction:column;gap:8px}
+.fact{background:var(--card);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink2);line-height:1.55;border-left:3px solid var(--tm);box-shadow:var(--sh)}
+
+.btn{background:var(--teal);color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;border:none;border-radius:14px;padding:17px 24px;width:100%;cursor:pointer;box-shadow:0 4px 14px #0a664030}
+.btn:active{opacity:.88;transform:scale(.98)}
+.btn-ghost{background:transparent;color:var(--teal);font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;border:none;padding:10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* APP */
+.apphdr{display:flex;justify-content:space-between;align-items:center;padding:52px 20px 0;max-width:420px;margin:0 auto}
+.setbtn{width:40px;height:40px;border-radius:50%;background:var(--card);border:1.5px solid var(--bg2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh)}
+.appbody{max-width:420px;margin:0 auto;padding:0 20px 100px}
+.dateline{font-size:12px;font-weight:700;color:var(--ink3);margin:10px 0 18px;letter-spacing:.08em;text-transform:uppercase}
+
+/* VESSEL */
+.vout{background:var(--card);border-radius:26px;overflow:hidden;height:210px;position:relative;box-shadow:var(--sh);border:1.5px solid var(--bg2)}
+.vfill{position:absolute;bottom:0;left:0;right:0;transition:height .9s cubic-bezier(.34,1.1,.64,1);overflow:hidden}
+.wsvg{position:absolute;top:-20px;left:0;width:200%;animation:wv 2.8s linear infinite}
+@keyframes wv{to{transform:translateX(-50%)}}
+.vtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:2}
+.vml{font-family:'Fraunces',serif;font-size:46px;font-weight:900;line-height:1;color:var(--ink)}
+.vof{font-size:14px;font-weight:600;color:var(--ink2)}
+.vpct{position:absolute;top:14px;right:16px;font-size:12px;font-weight:700;color:var(--ink3);background:var(--card);padding:3px 9px;border-radius:20px;border:1px solid var(--bg2)}
+
+/* GOAL EDIT ROW */
+.gerow{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:14px 16px;background:var(--card);border-radius:14px;border:1.5px solid var(--bg2);box-shadow:var(--sh)}
+.gelbl{font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+.geval{font-family:'Fraunces',serif;font-size:20px;font-weight:900;color:var(--teal)}
+.gebtn{font-size:12px;font-weight:700;color:var(--teal);background:var(--tl);border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-family:'Outfit',sans-serif}
+
+.sec{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;margin:22px 0 10px}
+
+/* LOG GRID */
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lbtn{background:var(--card);border:1.5px solid var(--bg2);border-radius:14px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all .15s;box-shadow:var(--sh)}
+.lbtn:active{transform:scale(.92);border-color:var(--teal)}
+.lbtn .lml{font-family:'Fraunces',serif;font-size:19px;font-weight:700;color:var(--ink)}
+.lbtn .lnm{font-size:10px;font-weight:700;color:var(--ink3);text-align:center}
+.lcustom{background:var(--tl);border-color:var(--tm)}
+.lcustom .lml{color:var(--teal)}
+
+/* NEXT PILL */
+.npill{background:var(--teal);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:14px;box-shadow:0 4px 16px #0a664025}
+.npill .bell{font-size:26px}
+.nlbl{font-size:11px;font-weight:700;color:#a7f3d0;text-transform:uppercase;letter-spacing:.07em}
+.ntime{font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:#fff;line-height:1.1}
+.nsub{font-size:12px;color:#bbf7d0}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column}
+.tli{display:flex;align-items:center;gap:12px;padding:9px 0;position:relative}
+.tli:not(:last-child)::after{content:'';position:absolute;left:17px;top:36px;bottom:-9px;width:2px;background:var(--bg2)}
+.tldot{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg2);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;z-index:1;font-weight:700;color:var(--ink3)}
+.tldot.done{background:var(--tl);border-color:var(--tm);color:var(--teal)}
+.tldot.now{background:var(--teal);border-color:var(--teal);color:#fff;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #0a664040}50%{box-shadow:0 0 0 8px #0a664000}}
+.tltime{font-size:14px;font-weight:700;color:var(--ink)}
+.tlml{font-size:12px;color:var(--ink2);margin-top:1px}
+
+/* LOG HISTORY */
+.lhi{background:var(--card);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--sh);margin-bottom:8px;border:1px solid var(--bg2)}
+.lhl{display:flex;align-items:center;gap:10px}
+.lhd{width:9px;height:9px;border-radius:50%;background:var(--w2)}
+.lhtm{font-size:13px;font-weight:600;color:var(--ink2)}
+.lhml{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--teal)}
+.lhdel{background:none;border:none;font-size:16px;cursor:pointer;color:var(--ink3);padding:4px 6px}
+.empty{text-align:center;padding:24px;color:var(--ink3)}
+.empty p{font-size:14px;font-weight:600}
+
+/* OVERLAYS */
+.ov{position:fixed;inset:0;background:#11180e99;z-index:200;display:none;align-items:flex-end;justify-content:center}
+.ov.open{display:flex;animation:fi .2s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--bg);border-radius:28px 28px 0 0;padding:28px 24px 48px;width:100%;max-width:420px;border-top:1.5px solid var(--bg2)}
+.sheet h3{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin-bottom:22px;color:var(--ink)}
+.cinpw{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.cinp{font-family:'Fraunces',serif;font-size:52px;font-weight:900;color:var(--teal);background:none;border:none;outline:none;border-bottom:3px solid var(--teal);width:170px;text-align:center}
+.sa{display:flex;gap:10px}
+.bcan{flex:1;background:var(--bg2);color:var(--ink);font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;border:none;border-radius:12px;padding:16px;cursor:pointer}
+
+/* SETTINGS */
+.srow{margin-bottom:18px}
+.srow label{display:block;font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.09em;text-transform:uppercase;margin-bottom:8px}
+.srow input,.srow select{width:100%;background:var(--card);border:1.5px solid var(--bg2);border-radius:12px;padding:13px 14px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;color:var(--ink);outline:none}
+.srow input:focus{border-color:var(--teal)}
+.shint{font-size:11px;color:var(--ink3);margin-top:5px}
+.qabtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.qabtn{background:var(--bg2);border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink);font-family:'Outfit',sans-serif}
+.qabtn:active{background:var(--tl);color:var(--teal)}
+
+/* INSTALL + TOAST */
+.ibar{background:var(--teal);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600}
+.ibar button{background:#fff;color:var(--teal);border:none;border-radius:8px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif}
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--ink);color:#fff;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:700;z-index:999;transition:transform .35s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;pointer-events:none;box-shadow:0 4px 20px #00000030}
+.toast.show{transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:0;height:0}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div id="ibar" style="display:none" class="ibar">
+  <span>📲 Add Hydra to your home screen</span>
+  <button onclick="installApp()">Install</button>
+</div>
+
+<!-- ONBOARDING -->
+<div class="screen active" id="scob">
+
+  <div class="onboard" id="ob1">
+    <div class="logo">Hydra<em>.</em></div>
+    <div class="ob-step">Step 1 of 3</div>
+    <div class="ob-q">What's your body weight?</div>
+    <div class="ob-sub">We calculate exactly how much water your body needs using exercise physiology research.</div>
+    <div class="wrow">
+      <input class="winp" type="number" id="wval" placeholder="70" min="30" max="200"/>
+      <div class="wunit">kg</div>
+    </div>
+    <div class="facts">
+      <div class="fact">💡 An average adult loses 2–3 litres of water daily through breathing, sweating, and digestion.</div>
+      <div class="fact">🔬 Even mild 1–2% dehydration impairs concentration and memory.</div>
+    </div>
+    <button class="btn" onclick="ob2()">Continue →</button>
+  </div>
+
+  <div class="onboard" id="ob2" style="display:none">
+    <div class="logo">Hydra<em>.</em></div>
+    <div class="ob-step">Step 2 of 3</div>
+    <div class="ob-q">How active are you?</div>
+    <div class="ob-sub">Activity level determines how much extra water your muscles and metabolism need.</div>
+    <div class="pill-group">
+      <div class="pill sel" id="act-sedentary" onclick="setAct('sedentary')">
+        <div class="pill-icon">🪑</div>
+        <div><div class="pill-title">Sedentary</div><div class="pill-desc">Desk job, little to no exercise</div></div>
+      </div>
+      <div class="pill" id="act-moderate" onclick="setAct('moderate')">
+        <div class="pill-icon">🚶</div>
+        <div><div class="pill-title">Moderately active</div><div class="pill-desc">Walk daily, light exercise 2–3×/week</div></div>
+      </div>
+      <div class="pill" id="act-active" onclick="setAct('active')">
+        <div class="pill-icon">🏃</div>
+        <div><div class="pill-title">Very active</div><div class="pill-desc">Gym, sports, or physical work daily</div></div>
+      </div>
+    </div>
+    <button class="btn" onclick="ob3()">Continue →</button>
+    <button class="btn-ghost" onclick="back1()">← Back</button>
+  </div>
+
+  <div class="onboard" id="ob3" style="display:none">
+    <div class="logo">Hydra<em>.</em></div>
+    <div class="ob-step">Step 3 of 3 — Your goal</div>
+    <div class="ob-q">Here's what your body needs</div>
+    <div class="rcard">
+      <div class="rtop">
+        <div class="rnum" id="rL">2.4</div>
+        <div class="runit">litres per day (calculated)</div>
+        <div class="rsub" id="rsub"></div>
+      </div>
+      <div class="rdiv"></div>
+      <div class="redit">
+        <div>
+          <div class="redit-lbl">Your actual goal</div>
+          <div class="redit-hint">Adjust if needed</div>
+        </div>
+        <div class="adj">
+          <button class="adjbtn" onclick="adj(-100)">−</button>
+          <input class="goal-inp" type="number" id="obgoal" value="2400"/>
+          <button class="adjbtn" onclick="adj(100)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="facts" id="obfacts"></div>
+    <button class="btn" onclick="startApp()">Start tracking 💧</button>
+    <button class="btn-ghost" onclick="back2()">← Back</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="scapp">
+  <div class="apphdr">
+    <div class="logo">Hydra<em>.</em></div>
+    <button class="setbtn" onclick="openSet()">⚙️</button>
+  </div>
+  <div class="appbody">
+    <div class="dateline" id="dateline"></div>
+    <div class="vout">
+      <div class="vfill" id="vfill" style="height:0%;background:linear-gradient(180deg,#7dd3fc,#0369a1)">
+        <svg class="wsvg" viewBox="0 0 400 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 20 Q50 0 100 20 Q150 40 200 20 Q250 0 300 20 Q350 40 400 20 Q450 0 500 20 Q550 40 600 20 Q650 0 700 20 L700 40 L0 40 Z" fill="#bae6fd" opacity="0.45"/>
+          <path d="M0 26 Q50 12 100 26 Q150 40 200 26 Q250 12 300 26 Q350 40 400 26 L400 40 L0 40 Z" fill="#7dd3fc" opacity="0.6"/>
+        </svg>
+      </div>
+      <div class="vtxt">
+        <div class="vml" id="vml">0 ml</div>
+        <div class="vof" id="vof">of 2400 ml</div>
+      </div>
+      <div class="vpct" id="vpct">0%</div>
+    </div>
+
+    <!-- CHANGE GOAL ROW — always visible on main screen -->
+    <div class="gerow">
+      <div>
+        <div class="gelbl">Daily goal</div>
+        <div class="geval" id="gdisplay">2400 ml</div>
+      </div>
+      <button class="gebtn" onclick="openGE()">Change goal</button>
+    </div>
+
+    <div class="sec">Log intake</div>
+    <div class="lgrid">
+      <button class="lbtn" onclick="log(150)"><div class="lml">150</div><div class="lnm">ml · sip</div></button>
+      <button class="lbtn" onclick="log(250)"><div class="lml">250</div><div class="lnm">ml · glass</div></button>
+      <button class="lbtn" onclick="log(500)"><div class="lml">500</div><div class="lnm">ml · bottle</div></button>
+      <button class="lbtn lcustom" onclick="openC()"><div class="lml">+</div><div class="lnm">custom</div></button>
+    </div>
+
+    <div class="sec">Today's reminders</div>
+    <div id="npill"></div>
+    <div class="tl" id="tl"></div>
+
+    <div class="sec" style="margin-top:26px">Today's log</div>
+    <div id="tlog"></div>
+  </div>
+</div>
+
+<!-- Custom sheet -->
+<div class="ov" id="cov">
+  <div class="sheet">
+    <h3>How much did you drink?</h3>
+    <div class="cinpw">
+      <input class="cinp" type="number" id="cml" placeholder="300" min="50" max="3000"/>
+      <span style="font-size:18px;font-weight:600;color:var(--ink2)">ml</span>
+    </div>
+    <div class="sa">
+      <button class="bcan" onclick="closeC()">Cancel</button>
+      <button class="btn" style="flex:1" onclick="logC()">Log it</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal edit sheet -->
+<div class="ov" id="gov">
+  <div class="sheet">
+    <h3>Change daily goal</h3>
+    <div class="srow">
+      <label>Your daily water goal (ml)</label>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button onclick="adjGE(-100)" style="background:var(--bg2);border:none;border-radius:10px;width:44px;height:44px;font-size:22px;font-weight:700;cursor:pointer;flex-shrink:0;font-family:'Outfit',sans-serif;color:var(--ink)">−</button>
+        <input type="number" id="geml" min="500" max="6000" style="text-align:center;font-family:'Fraunces',serif;font-size:28px;font-weight:900;color:var(--teal)"/>
+        <button onclick="adjGE(100)" style="background:var(--bg2);border:none;border-radius:10px;width:44px;height:44px;font-size:22px;font-weight:700;cursor:pointer;flex-shrink:0;font-family:'Outfit',sans-serif;color:var(--ink)">+</button>
+      </div>
+      <div class="shint">Average adult needs 2000–3500 ml/day. Your doctor may have given a specific target.</div>
+    </div>
+    <div class="qabtns">
+      <button class="qabtn" onclick="qset(1500)">1.5 L</button>
+      <button class="qabtn" onclick="qset(2000)">2 L</button>
+      <button class="qabtn" onclick="qset(2500)">2.5 L</button>
+      <button class="qabtn" onclick="qset(3000)">3 L</button>
+      <button class="qabtn" onclick="qset(3500)">3.5 L</button>
+    </div>
+    <div class="sa">
+      <button class="bcan" onclick="closeGE()">Cancel</button>
+      <button class="btn" style="flex:1" onclick="saveGE()">Save goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings sheet -->
+<div class="ov" id="sov">
+  <div class="sheet">
+    <h3>Settings</h3>
+    <div class="srow">
+      <label>Body weight (kg)</label>
+      <input type="number" id="sw" min="30" max="200"/>
+    </div>
+    <div class="srow">
+      <label>Activity level</label>
+      <select id="sa">
+        <option value="sedentary">Sedentary (30 ml/kg)</option>
+        <option value="moderate">Moderate (35 ml/kg)</option>
+        <option value="active">Very active (40 ml/kg)</option>
+      </select>
+    </div>
+    <div class="srow">
+      <label>Daily water goal (ml)</label>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button onclick="adjSG(-100)" style="background:var(--bg2);border:none;border-radius:10px;width:44px;height:44px;font-size:20px;font-weight:700;cursor:pointer;flex-shrink:0;color:var(--ink)">−</button>
+        <input type="number" id="sgml" min="500" max="6000" style="text-align:center;font-family:'Fraunces',serif;font-size:24px;font-weight:900;color:var(--teal)"/>
+        <button onclick="adjSG(100)" style="background:var(--bg2);border:none;border-radius:10px;width:44px;height:44px;font-size:20px;font-weight:700;cursor:pointer;flex-shrink:0;color:var(--ink)">+</button>
+      </div>
+      <div class="shint">Override the calculated amount to your own target</div>
+    </div>
+    <div class="srow">
+      <label>Reminder interval</label>
+      <select id="srem">
+        <option value="0">No reminders</option>
+        <option value="60">Every 1 hour</option>
+        <option value="90">Every 1.5 hours</option>
+        <option value="120">Every 2 hours</option>
+      </select>
+    </div>
+    <div class="srow">
+      <label>Active hours</label>
+      <div style="display:flex;gap:10px;align-items:center">
+        <input type="time" id="sst" style="flex:1"/>
+        <span style="font-size:13px;color:var(--ink2);font-weight:600">to</span>
+        <input type="time" id="sen" style="flex:1"/>
+      </div>
+    </div>
+    <div class="sa" style="margin-top:8px">
+      <button class="bcan" onclick="closeSet()">Cancel</button>
+      <button class="btn" style="flex:1" onclick="saveSet()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const S={
+  get p(){return JSON.parse(localStorage.getItem('p')||'null')},
+  set p(v){localStorage.setItem('p',JSON.stringify(v))},
+  get l(){return JSON.parse(localStorage.getItem('hl')||'{}')},
+  set l(v){localStorage.setItem('hl',JSON.stringify(v))},
+};
+const $=id=>document.getElementById(id);
+const td=()=>new Date().toISOString().slice(0,10);
+const fmt=iso=>new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const fL=ml=>ml>=1000?(ml/1000).toFixed(1).replace(/\.0$/,'')+'L':ml+'ml';
+let notifOk=false,remTimer=null,act='sedentary',dip=null;
+
+// PWA
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('ibar').style.display='flex';});
+function installApp(){if(!dip)return;dip.prompt();dip.userChoice.then(()=>{dip=null;$('ibar').style.display='none';});}
+window.addEventListener('appinstalled',()=>{$('ibar').style.display='none';toast('🎉 Hydra installed!');});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+function toast(m,d=2200){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d);}
+
+// ONBOARDING
+function ob2(){const w=parseInt($('wval').value);if(!w||w<30||w>250){toast('⚠️ Enter weight 30–250 kg');return;}$('ob1').style.display='none';$('ob2').style.display='flex';}
+function back1(){$('ob2').style.display='none';$('ob1').style.display='flex';}
+function back2(){$('ob3').style.display='none';$('ob2').style.display='flex';}
+function setAct(v){act=v;['sedentary','moderate','active'].forEach(a=>$('act-'+a).classList.toggle('sel',a===v));}
+function ob3(){
+  const w=parseInt($('wval').value);
+  const mult={sedentary:30,moderate:35,active:40}[act];
+  const calc=Math.round(w*mult/50)*50;
+  $('rL').textContent=(calc/1000).toFixed(1);
+  $('rsub').textContent=`${w} kg × ${mult} ml/kg = ${calc} ml`;
+  $('obgoal').value=calc;
+  $('obfacts').innerHTML=[
+    `🧠 At ${w} kg, your kidneys need at least ${fL(Math.round(w*15))} just for basic filtration daily.`,
+    `☀️ In Ahmedabad's heat, you may need 200–400 ml extra on hot days.`,
+    `✏️ You can adjust the goal below — or change it anytime from the main screen.`
+  ].map(f=>`<div class="fact">${f}</div>`).join('');
+  $('ob2').style.display='none';$('ob3').style.display='flex';
+}
+function adj(d){const i=$('obgoal');i.value=Math.max(500,Math.min(6000,(parseInt(i.value)||2000)+d));}
+function startApp(){
+  const w=parseInt($('wval').value);
+  const goalMl=Math.max(500,parseInt($('obgoal').value)||2000);
+  S.p={weight:w,activity:act,goalMl,reminderMin:60,startTime:'07:00',endTime:'22:00'};
+  launch();
+}
+
+// LAUNCH
+function launch(){
+  $('scob').classList.remove('active');
+  $('scapp').classList.add('active');
+  render();reqNotif();startRem();
+}
+
+// RENDER
+function render(){
+  const p=S.p,dl=S.l[td()]||[];
+  const tot=dl.reduce((a,l)=>a+l.ml,0);
+  const pct=Math.min(tot/p.goalMl,1);
+  $('dateline').textContent=new Date().toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});
+  $('vfill').style.height=(pct*100)+'%';
+  $('vml').textContent=fL(tot);
+  $('vof').textContent='of '+fL(p.goalMl);
+  $('vpct').textContent=Math.round(pct*100)+'%';
+  $('gdisplay').textContent=fL(p.goalMl);
+  $('vfill').style.background=pct>=1?'linear-gradient(180deg,#86efac,#16a34a)':'linear-gradient(180deg,#7dd3fc,#0369a1)';
+  renderTL(dl);renderLog(dl);
+}
+
+// GOAL EDIT (main screen)
+function openGE(){$('geml').value=S.p.goalMl;$('gov').classList.add('open');}
+function closeGE(){$('gov').classList.remove('open');}
+function adjGE(d){const i=$('geml');i.value=Math.max(500,Math.min(6000,(parseInt(i.value)||2000)+d));}
+function qset(ml){$('geml').value=ml;}
+function saveGE(){
+  const ml=Math.max(500,parseInt($('geml').value)||2000);
+  const p=S.p;p.goalMl=ml;S.p=p;
+  closeGE();toast('✅ Goal updated to '+fL(ml));render();
+}
+
+// TIMELINE
+function sched(){
+  const p=S.p,[sh,sm]=(p.startTime||'07:00').split(':').map(Number),[eh,em]=(p.endTime||'22:00').split(':').map(Number);
+  const iv=p.reminderMin||60,out=[];
+  for(let m=sh*60+sm;m<=eh*60+em;m+=iv)out.push(`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`);
+  return out;
+}
+function renderTL(dl){
+  const p=S.p,sc=sched();
+  if(!sc.length||!p.reminderMin){$('npill').innerHTML='';$('tl').innerHTML='<div class="empty"><p>Reminders off — enable in ⚙️</p></div>';return;}
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  const pd=Math.round(p.goalMl/sc.length);
+  const ni=sc.findIndex(t=>{const[h,m]=t.split(':').map(Number);return h*60+m>nm;});
+  if(ni!==-1){
+    const nt=sc[ni],[h,m]=nt.split(':').map(Number),diff=(h*60+m)-nm;
+    const ds=diff<60?`in ${diff} min`:`in ${Math.floor(diff/60)}h ${diff%60}m`;
+    $('npill').innerHTML=`<div class="npill"><div class="bell">🔔</div><div><div class="nlbl">Next reminder</div><div class="ntime">${nt}</div><div class="nsub">${ds} · drink ~${fL(pd)}</div></div></div>`;
+  } else {
+    $('npill').innerHTML=`<div class="npill"><div class="bell">🎉</div><div><div class="nlbl">All done today!</div><div class="ntime">Great job</div><div class="nsub">Reminder schedule complete</div></div></div>`;
+  }
+  const fr=Math.max(0,(ni===-1?sc.length:ni)-2),to=Math.min(sc.length-1,fr+5);
+  let h='';
+  sc.forEach((t,i)=>{
+    if(i<fr||i>to)return;
+    const[hh,mm]=t.split(':').map(Number),past=hh*60+mm<=nm,next=i===ni;
+    const dc='tldot'+(past?' done':next?' now':'');
+    const ic=past?'✓':(next?'💧':'·');
+    const tg=next?`<span style="font-size:10px;font-weight:700;color:var(--teal);background:var(--tl);padding:2px 9px;border-radius:20px;margin-left:auto;border:1px solid var(--tm)">next</span>`:'';
+    h+=`<div class="tli"><div class="${dc}">${ic}</div><div style="flex:1"><div class="tltime">${t}</div><div class="tlml">~${fL(pd)}</div></div>${tg}</div>`;
+  });
+  if(sc.length>6)h+=`<div style="font-size:12px;font-weight:600;color:var(--ink3);padding:6px 0 0 48px">${sc.length} reminders today</div>`;
+  $('tl').innerHTML=h;
+}
+
+// LOG
+function renderLog(dl){
+  const el=$('tlog');
+  if(!dl.length){el.innerHTML='<div class="empty"><p>No intake logged yet today</p></div>';return;}
+  el.innerHTML=[...dl].reverse().map((l,ri)=>`
+    <div class="lhi">
+      <div class="lhl"><div class="lhd"></div><div class="lhtm">${fmt(l.time)}</div></div>
+      <div class="lhml">+${fL(l.ml)}</div>
+      <button class="lhdel" onclick="delLog(${dl.length-1-ri})">🗑️</button>
+    </div>`).join('');
+}
+function log(ml){
+  const ls=S.l,k=td();if(!ls[k])ls[k]=[];
+  ls[k].push({ml,time:new Date().toISOString()});
+  S.l=ls;toast(`💧 +${fL(ml)} logged!`);render();
+}
+function openC(){$('cml').value='';$('cov').classList.add('open');}
+function closeC(){$('cov').classList.remove('open');}
+function logC(){const ml=parseInt($('cml').value);if(!ml||ml<50||ml>3000){toast('⚠️ Enter 50–3000 ml');return;}closeC();log(ml);}
+function delLog(i){const ls=S.l,k=td();if(ls[k]){ls[k].splice(i,1);S.l=ls;render();}}
+
+// SETTINGS
+function openSet(){
+  const p=S.p||{};
+  $('sw').value=p.weight||70;$('sa').value=p.activity||'sedentary';
+  $('sgml').value=p.goalMl||2000;$('srem').value=p.reminderMin||60;
+  $('sst').value=p.startTime||'07:00';$('sen').value=p.endTime||'22:00';
+  $('sov').classList.add('open');
+}
+function closeSet(){$('sov').classList.remove('open');}
+function adjSG(d){const i=$('sgml');i.value=Math.max(500,Math.min(6000,(parseInt(i.value)||2000)+d));}
+function saveSet(){
+  const w=parseInt($('sw').value);if(!w||w<30||w>250){toast('⚠️ Enter valid weight');return;}
+  const gml=Math.max(500,parseInt($('sgml').value)||2000);
+  S.p={weight:w,activity:$('sa').value,goalMl:gml,reminderMin:parseInt($('srem').value),startTime:$('sst').value,endTime:$('sen').value};
+  closeSet();toast('✅ Saved! Goal: '+fL(gml));startRem();render();
+}
+
+// NOTIFICATIONS
+function reqNotif(){
+  if(!('Notification'in window))return;
+  if(Notification.permission==='default')Notification.requestPermission().then(p=>{notifOk=p==='granted';if(notifOk)toast('🔔 Reminders enabled!');});
+  else notifOk=Notification.permission==='granted';
+}
+function startRem(){
+  if(remTimer)clearInterval(remTimer);
+  const p=S.p;if(!p||!p.reminderMin)return;
+  remTimer=setInterval(()=>{
+    if(!notifOk)return;
+    const n=new Date(),ns=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+    if(sched().includes(ns)){
+      const tot=(S.l[td()]||[]).reduce((a,l)=>a+l.ml,0),rem=Math.max(0,S.p.goalMl-tot);
+      if(rem>0)new Notification('💧 Time to drink water!',{body:`${fL(tot)} done · ${fL(rem)} to go`,tag:'hydra'});
+    }
+  },60000);
+}
+
+(function(){if(S.p)launch();setInterval(()=>{if(S.p)render();},60000);})();
+</script>
+</body>
+</html>
